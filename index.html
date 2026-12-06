@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>واصل · دفتر طلبات المتجر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F3EC; --card:#FFFFFF; --ink:#16233B; --muted:#6A7389; --line:#E7E1D3;
+    --brand:#16233B; --accent:#E8A33D; --accent-soft:#FBEFD9;
+    --new:#5B6CF0; --confirmed:#0E9F8E; --shipped:#E8A33D; --delivered:#2E9E4F; --returned:#D9534F;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;padding-bottom:90px}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font:inherit;color:inherit}
+  .num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
+  header{background:var(--brand);color:#F6F3EC;padding:18px 18px 54px}
+  .top{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.35rem}
+  .mark{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:var(--brand);font-weight:700}
+  .brand small{display:block;font-size:.72rem;font-weight:400;opacity:.7;margin-top:-4px}
+  .icon-btn{padding:8px 12px;border-radius:10px;background:rgba(246,243,236,.1);font-size:.85rem}
+
+  main{max-width:1100px;margin:-38px auto 0;padding:0 14px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{background:var(--card);border-radius:var(--radius);padding:14px 16px;box-shadow:0 6px 20px -14px rgba(22,35,59,.5)}
+  .stat span{font-size:.78rem;color:var(--muted)}
+  .stat b{display:block;font-size:1.45rem;margin-top:2px}
+  .stat.warn b{color:var(--accent)}
+
+  .tabs{display:flex;gap:6px;margin:18px 0 12px;background:#ECE6D8;padding:5px;border-radius:12px;width:fit-content}
+  .tabs button{padding:7px 16px;border-radius:9px;font-size:.92rem;color:var(--muted)}
+  .tabs button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 2px 8px -4px rgba(0,0,0,.2)}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:.85rem}
+  .chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .search{flex:1;min-width:180px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+
+  .list{display:grid;gap:10px}
+  .order{background:var(--card);border-radius:var(--radius);padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;border:1px solid transparent;transition:border-color .2s}
+  .order:hover{border-color:var(--line)}
+  .order h3{font-size:1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .risk{font-size:.7rem;background:#FDE8E7;color:var(--returned);padding:2px 8px;border-radius:6px;font-weight:600}
+  .meta{color:var(--muted);font-size:.84rem}
+  .total{font-weight:700;font-size:1.05rem;text-align:left}
+  .status{font-size:.75rem;padding:3px 10px;border-radius:999px;font-weight:600;justify-self:end;color:#fff}
+  .actions{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .act{padding:6px 12px;border-radius:9px;background:#F2EEE4;font-size:.82rem;font-weight:500}
+  .act.wa{background:#E3F6EA;color:#137A3A;text-decoration:none}
+  .act.primary{background:var(--brand);color:#fff}
+  .act.danger{color:var(--returned)}
+
+  .panel{background:var(--card);border-radius:var(--radius);padding:18px}
+  .panel h2{font-size:1.05rem;margin-bottom:4px}
+  .panel p.hint{color:var(--muted);font-size:.85rem;margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:500;font-size:.8rem}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px}
+
+  .fab{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--brand);font-weight:700;padding:14px 26px;border-radius:999px;box-shadow:0 12px 30px -10px rgba(232,163,61,.8);font-size:1rem;z-index:5}
+
+  dialog{border:none;border-radius:20px;padding:0;width:min(520px,94vw);margin:auto;color:var(--ink)}
+  dialog::backdrop{background:rgba(22,35,59,.45)}
+  .dlg{padding:20px}
+  .dlg h2{margin-bottom:14px;font-size:1.15rem}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:10px}
+  label input,label select,label textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#FCFBF8;color:var(--ink);font-size:.95rem}
+  .dlg-actions{display:flex;gap:8px;justify-content:flex-start;margin-top:6px}
+  .btn{padding:10px 18px;border-radius:10px;font-weight:600}
+  .btn.main{background:var(--brand);color:#fff}
+  .btn.ghost{background:#F2EEE4}
+  .toast{position:fixed;top:16px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--brand);color:#fff;padding:10px 18px;border-radius:12px;transition:transform .3s;z-index:20;font-size:.9rem}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .note{font-size:.78rem;color:var(--muted);text-align:center;margin:22px 0 0}
+
+  @media (max-width:720px){
+    .stats{grid-template-columns:1fr 1fr}
+    .grid2{grid-template-columns:1fr}
+    .hide-sm{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="brand"><div class="mark">و</div><div>واصل<small>دفتر طلبات المتجر</small></div></div>
+    <div style="display:flex;gap:6px">
+      <button class="icon-btn" id="exportBtn">تصدير CSV</button>
+      <button class="icon-btn" id="settingsBtn">الإعدادات</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="stats" id="stats"></section>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="orders" class="on">الطلبات</button>
+    <button data-view="couriers">فلوس التوصيل</button>
+    <button data-view="customers">الزبائن</button>
+  </nav>
+
+  <section id="view"></section>
+  <p class="note">البيانات محفوظة على هذا الجهاز فقط · نسخة تجريبية</p>
+</main>
+
+<button class="fab" id="addBtn">+ طلب جديد</button>
+
+<dialog id="orderDlg">
+  <form class="dlg" id="orderForm" method="dialog">
+    <h2 id="dlgTitle">طلب جديد</h2>
+    <div class="grid2">
+      <label>اسم الزبون<input name="name" required placeholder="مثال: سارة أحمد"></label>
+      <label>رقم الجوال<input name="phone" required inputmode="tel" placeholder="059xxxxxxx"></label>
+    </div>
+    <div class="grid2">
+      <label>المدينة<input name="city" required list="cities" placeholder="الخليل"></label>
+      <label>شركة التوصيل<input name="courier" required list="couriersList" placeholder="اسم الشركة"></label>
+    </div>
+    <label>المنتجات<input name="items" required placeholder="هودي أسود L ×1، بنطال M ×1"></label>
+    <div class="grid2">
+      <label>المجموع (₪)<input name="total" type="number" min="0" step="1" required></label>
+      <label>أجرة التوصيل (₪)<input name="fee" type="number" min="0" step="1" value="20"></label>
+    </div>
+    <label>ملاحظات<textarea name="notes" rows="2" placeholder="اختياري"></textarea></label>
+    <div class="dlg-actions">
+      <button class="btn main" value="save">حفظ</button>
+      <button class="btn ghost" value="cancel" formnovalidate>إلغاء</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settingsDlg">
+  <form class="dlg" method="dialog" id="settingsForm">
+    <h2>الإعدادات</h2>
+    <label>اسم المتجر (يظهر في رسالة التأكيد)<input name="store" placeholder="متجري"></label>
+    <label>مفتاح الدولة للواتساب<select name="cc"><option value="970">+970 (فلسطين)</option><option value="972">+972</option><option value="962">+962 (الأردن)</option></select></label>
+    <label>رسالة التأكيد ({name} {items} {total} {store} {city})<textarea name="tpl" rows="4"></textarea></label>
+    <div class="dlg-actions">
+      <button class="btn main" value="save">حفظ</button>
+      <button class="btn ghost" value="demo" formnovalidate>تعبئة بيانات تجريبية</button>
+      <button class="btn ghost" value="wipe" formnovalidate style="color:var(--returned)">مسح الكل</button>
+    </div>
+  </form>
+</dialog>
+
+<datalist id="cities"></datalist>
+<datalist id="couriersList"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+const STATUSES = {
+  new:       { label: 'جديد',        color: 'var(--new)' },
+  confirmed: { label: 'مؤكد',        color: 'var(--confirmed)' },
+  shipped:   { label: 'مع التوصيل',  color: 'var(--shipped)' },
+  delivered: { label: 'تم التسليم',  color: 'var(--delivered)' },
+  returned:  { label: 'راجع',        color: 'var(--returned)' },
+};
+const NEXT = { new: 'confirmed', confirmed: 'shipped', shipped: 'delivered' };
+const DEFAULT_TPL = 'مرحبا {name} 👋\nمعك {store}. وصلنا طلبك: {items}\nالمجموع {total} ₪ شامل التوصيل إلى {city}، والدفع عند الاستلام.\nممكن تأكد الطلب بالرد بكلمة "تم"؟ شكرا إلك 🌷';
+const CITIES = ['الخليل','رام الله','نابلس','بيت لحم','جنين','طولكرم','قلقيلية','أريحا','سلفيت','طوباس','القدس'];
+
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem('wasel:' + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem('wasel:' + key, JSON.stringify(value)); } catch {} },
+};
+
+let orders = store.get('orders', []);
+let settings = store.get('settings', { store: 'متجري', cc: '970', tpl: DEFAULT_TPL });
+let wipeArmed = false;
+let view = 'orders', filter = 'all', query = '', editingId = null;
+
+const $ = (s) => document.querySelector(s);
+const money = (n) => '₪' + Number(n || 0).toLocaleString('en-US');
+const save = () => { store.set('orders', orders); render(); };
+const toast = (msg) => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1800); };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const normPhone = (p) => String(p || '').replace(/\D/g, '');
+const fmtDate = (ts) => new Date(ts).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
+
+function returnsByPhone() {
+  const m = {};
+  orders.forEach((o) => { if (o.status === 'returned') m[normPhone(o.phone)] = (m[normPhone(o.phone)] || 0) + 1; });
+  return m;
+}
+
+function waLink(o) {
+  let digits = normPhone(o.phone).replace(/^0+/, '');
+  if (!digits.startsWith(settings.cc)) digits = settings.cc + digits;
+  const msg = (settings.tpl || DEFAULT_TPL)
+    .replaceAll('{name}', o.name).replaceAll('{items}', o.items)
+    .replaceAll('{total}', Number(o.total) + Number(o.fee || 0))
+    .replaceAll('{store}', settings.store || '').replaceAll('{city}', o.city);
+  return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(msg);
+}
+
+function renderStats() {
+  const now = new Date();
+  const month = orders.filter((o) => { const d = new Date(o.created); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+  const finished = orders.filter((o) => o.status === 'delivered' || o.status === 'returned');
+  const delivered = finished.filter((o) => o.status === 'delivered').length;
+  const rate = finished.length ? Math.round((delivered / finished.length) * 100) : 0;
+  const owed = orders.filter((o) => o.status === 'delivered' && !o.settled).reduce((s, o) => s + Number(o.total || 0), 0);
+  const pending = orders.filter((o) => o.status === 'new').length;
+  $('#stats').innerHTML = `
+    <div class="stat"><span>طلبات هذا الشهر</span><b class="num">${month.length}</b></div>
+    <div class="stat"><span>نسبة التسليم</span><b class="num">${finished.length ? rate + '%' : '—'}</b></div>
+    <div class="stat warn"><span>فلوس عند التوصيل</span><b class="num">${money(owed)}</b></div>
+    <div class="stat"><span>بانتظار التأكيد</span><b class="num">${pending}</b></div>`;
+}
+
+function renderOrders() {
+  const risky = returnsByPhone();
+  const filters = [['all', 'الكل'], ...Object.entries(STATUSES).map(([k, v]) => [k, v.label])];
+  let list = orders.slice().sort((a, b) => b.created - a.created);
+  if (filter !== 'all') list = list.filter((o) => o.status === filter);
+  if (query) list = list.filter((o) => (o.name + o.phone + o.city + o.items + o.courier).includes(query));
+  const cards = list.map((o) => {
+    const st = STATUSES[o.status];
+    const r = risky[normPhone(o.phone)] || 0;
+    const next = NEXT[o.status];
+    return `<article class="order">
+      <div>
+        <h3>${esc(o.name)} ${r >= 2 ? `<span class="risk">⚠ رجّع ${r} طلبات</span>` : ''}</h3>
+        <div class="meta">${esc(o.city)} · <span class="num">${esc(o.phone)}</span> · ${esc(o.courier)} · ${fmtDate(o.created)}</div>
+        <div class="meta">${esc(o.items)}</div>
+      </div>
+      <div style="display:grid;gap:6px;align-content:start">
+        <span class="status" style="background:${st.color}">${st.label}</span>
+        <span class="total num">${money(o.total)}</span>
+      </div>
+      <div class="actions">
+        ${o.status === 'new' ? `<a class="act wa" href="${waLink(o)}" target="_blank" rel="noopener">تأكيد عبر واتساب</a>` : ''}
+        ${next ? `<button class="act primary" data-act="advance" data-id="${o.id}">← ${STATUSES[next].label}</button>` : ''}
+        ${o.status === 'shipped' ? `<button class="act danger" data-act="return" data-id="${o.id}">راجع</button>` : ''}
+        <button class="act" data-act="edit" data-id="${o.id}">تعديل</button>
+        <button class="act danger" data-act="delete" data-id="${o.id}">حذف</button>
+      </div>
+    </article>`;
+  }).join('');
+  $('#view').innerHTML = `
+    <div class="toolbar">
+      <input class="search" id="search" placeholder="بحث بالاسم، الرقم، المدينة..." value="${esc(query)}">
+      ${filters.map(([k, l]) => `<button class="chip ${filter === k ? 'on' : ''}" data-filter="${k}">${l}</button>`).join('')}
+    </div>
+    <div class="list">${cards || `<div class="empty">ما في طلبات هون بعد.<br>اضغط «+ طلب جديد» أو عبّي بيانات تجريبية من الإعدادات.</div>`}</div>`;
+  const s = $('#search');
+  s.addEventListener('input', (e) => { query = e.target.value; const pos = e.target.selectionStart; renderOrders(); const n = $('#search'); n.focus(); n.setSelectionRange(pos, pos); });
+}
+
+function renderCouriers() {
+  const by = {};
+  orders.forEach((o) => {
+    const c = (by[o.courier] ||= { owed: 0, owedCount: 0, onRoad: 0, delivered: 0, returned: 0 });
+    if (o.status === 'delivered' && !o.settled) { c.owed += Number(o.total || 0); c.owedCount++; }
+    if (o.status === 'shipped') c.onRoad++;
+    if (o.status === 'delivered') c.delivered++;
+    if (o.status === 'returned') c.returned++;
+  });
+  const rows = Object.entries(by).sort((a, b) => b[1].owed - a[1].owed).map(([name, c]) => {
+    const done = c.delivered + c.returned;
+    return `<tr><td><b>${esc(name)}</b></td><td class="num"><b>${money(c.owed)}</b> <span class="meta">(${c.owedCount})</span></td>
+      <td class="num hide-sm">${c.onRoad}</td><td class="num hide-sm">${done ? Math.round((c.returned / done) * 100) + '%' : '—'}</td>
+      <td>${c.owed ? `<button class="act primary" data-act="settle" data-courier="${esc(name)}">استلمت المبلغ</button>` : '<span class="meta">مسدد</span>'}</td></tr>`;
+  }).join('');
+  $('#view').innerHTML = `<div class="panel">
+    <h2>فلوس عند شركات التوصيل</h2>
+    <p class="hint">مجموع الطلبات اللي تسلّمت للزبون وما وصلك ثمنها بعد. لما تستلم الحساب من الشركة اضغط «استلمت المبلغ».</p>
+    ${rows ? `<table><thead><tr><th>الشركة</th><th>المستحق لك</th><th class="hide-sm">على الطريق</th><th class="hide-sm">نسبة الرجوع</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty">لا يوجد بيانات بعد.</div>'}
+  </div>`;
+}
+
+function renderCustomers() {
+  const by = {};
+  orders.forEach((o) => {
+    const k = normPhone(o.phone);
+    const c = (by[k] ||= { name: o.name, phone: o.phone, city: o.city, count: 0, spent: 0, returned: 0 });
+    c.count++; if (o.status === 'delivered') c.spent += Number(o.total || 0); if (o.status === 'returned') c.returned++;
+  });
+  const rows = Object.values(by).sort((a, b) => b.spent - a.spent).map((c) => `<tr>
+      <td><b>${esc(c.name)}</b> ${c.returned >= 2 ? '<span class="risk">خطر</span>' : ''}<div class="meta num">${esc(c.phone)}</div></td>
+      <td class="hide-sm">${esc(c.city)}</td><td class="num">${c.count}</td><td class="num">${money(c.spent)}</td><td class="num">${c.returned}</td></tr>`).join('');
+  $('#view').innerHTML = `<div class="panel">
+    <h2>الزبائن</h2>
+    <p class="hint">الزبون اللي رجّع طلبين أو أكثر بنعلّم عليه «خطر». فكّر تطلب عربون قبل ما تبعتله مرة ثانية.</p>
+    ${rows ? `<table><thead><tr><th>الزبون</th><th class="hide-sm">المدينة</th><th>طلبات</th><th>اشترى بـ</th><th>رجّع</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="empty">لا يوجد زبائن بعد.</div>'}
+  </div>`;
+}
+
+function renderLists() {
+  $('#cities').innerHTML = CITIES.map((c) => `<option value="${c}">`).join('');
+  const couriers = [...new Set(orders.map((o) => o.courier).filter(Boolean))];
+  $('#couriersList').innerHTML = couriers.map((c) => `<option value="${esc(c)}">`).join('');
+}
+
+function render() {
+  renderStats(); renderLists();
+  if (view === 'orders') renderOrders();
+  if (view === 'couriers') renderCouriers();
+  if (view === 'customers') renderCustomers();
+}
+
+function openOrder(o) {
+  editingId = o ? o.id : null;
+  $('#dlgTitle').textContent = o ? 'تعديل الطلب' : 'طلب جديد';
+  const f = $('#orderForm'); f.reset();
+  if (o) ['name', 'phone', 'city', 'courier', 'items', 'total', 'fee', 'notes'].forEach((k) => { f.elements[k].value = o[k] ?? ''; });
+  $('#orderDlg').showModal();
+}
+
+$('#orderDlg').addEventListener('close', () => {
+  if ($('#orderDlg').returnValue !== 'save') return;
+  const f = $('#orderForm');
+  const data = Object.fromEntries(['name', 'phone', 'city', 'courier', 'items', 'total', 'fee', 'notes'].map((k) => [k, f.elements[k].value.trim()]));
+  if (editingId) Object.assign(orders.find((o) => o.id === editingId), data);
+  else orders.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), created: Date.now(), status: 'new', settled: false, ...data });
+  save(); toast(editingId ? 'تم تعديل الطلب' : 'تمت إضافة الطلب');
+});
+
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('#tabs button');
+  if (tab) { view = tab.dataset.view; document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b === tab)); render(); return; }
+  const chip = e.target.closest('[data-filter]');
+  if (chip) { filter = chip.dataset.filter; renderOrders(); return; }
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const o = orders.find((x) => x.id === btn.dataset.id);
+  switch (btn.dataset.act) {
+    case 'advance': o.status = NEXT[o.status]; save(); toast('صار الطلب: ' + STATUSES[o.status].label); break;
+    case 'return': o.status = 'returned'; save(); toast('تم تسجيل الطلب كراجع'); break;
+    case 'edit': openOrder(o); break;
+    case 'delete':
+      if (btn.dataset.armed) { orders = orders.filter((x) => x !== o); save(); toast('تم حذف الطلب'); }
+      else { btn.dataset.armed = '1'; btn.textContent = 'متأكد؟ اضغط مرة ثانية'; setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'حذف'; }, 3000); }
+      break;
+    case 'settle': {
+      const name = btn.dataset.courier;
+      orders.forEach((x) => { if (x.courier === name && x.status === 'delivered') x.settled = true; });
+      save(); toast('تم تسجيل استلام المبلغ من ' + name); break;
+    }
+  }
+});
+
+$('#addBtn').addEventListener('click', () => openOrder(null));
+
+$('#settingsBtn').addEventListener('click', () => {
+  const f = $('#settingsForm');
+  f.elements.store.value = settings.store; f.elements.cc.value = settings.cc; f.elements.tpl.value = settings.tpl;
+  $('#settingsDlg').showModal();
+});
+$('#settingsDlg').addEventListener('close', () => {
+  const v = $('#settingsDlg').returnValue, f = $('#settingsForm');
+  if (v === 'save') { settings = { store: f.elements.store.value.trim(), cc: f.elements.cc.value, tpl: f.elements.tpl.value || DEFAULT_TPL }; store.set('settings', settings); render(); toast('تم الحفظ'); }
+  if (v === 'demo') { orders = demoOrders(); save(); toast('تمت تعبئة بيانات تجريبية'); }
+  if (v === 'wipe') {
+    if (wipeArmed) { orders = []; save(); toast('تم مسح كل الطلبات'); wipeArmed = false; }
+    else { wipeArmed = true; toast('اضغط «مسح الكل» مرة ثانية خلال 5 ثواني للتأكيد'); setTimeout(() => { wipeArmed = false; }, 5000); }
+  }
+});
+
+$('#exportBtn').addEventListener('click', () => {
+  const cols = ['created', 'name', 'phone', 'city', 'courier', 'items', 'total', 'fee', 'status', 'settled', 'notes'];
+  const csv = [cols.join(',')].concat(orders.map((o) => cols.map((c) => {
+    const v = c === 'created' ? new Date(o.created).toISOString().slice(0, 10) : c === 'status' ? STATUSES[o.status].label : o[c] ?? '';
+    return '"' + String(v).replaceAll('"', '""') + '"';
+  }).join(','))).join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'wasel-orders.csv'; a.click();
+  } catch {}
+  if (navigator.clipboard) navigator.clipboard.writeText(csv).then(() => toast('تم نسخ الطلبات (CSV) — الصقها في Excel')).catch(() => {});
+});
+
+function demoOrders() {
+  const names = ['سارة أحمد', 'محمد الجعبري', 'لين النتشة', 'يوسف القواسمي', 'رهف التميمي', 'أحمد الشريف', 'نور عمرو', 'خالد أبو سنينة', 'دانة الزغير', 'عمر الرجبي', 'ريم سلهب', 'هادي إدريس'];
+  const items = ['هودي أسود L ×1', 'بنطال كارغو M ×1', 'تيشيرت أبيض ×2', 'جاكيت جينز L ×1', 'طقم رياضي M ×1', 'كاب + جوارب'];
+  const couriers = ['توصيل السريع', 'شركة الأمانة', 'كابتن أبو علي'];
+  const statuses = ['new', 'new', 'confirmed', 'shipped', 'shipped', 'delivered', 'delivered', 'delivered', 'delivered', 'returned'];
+  const out = [];
+  for (let i = 0; i < 28; i++) {
+    const n = i % names.length;
+    out.push({
+      id: 'd' + i, created: Date.now() - i * 86400000 * 0.9,
+      name: names[n], phone: '059' + String(2000000 + n * 731).padStart(7, '0'), city: CITIES[n % 7],
+      courier: couriers[i % 3], items: items[i % items.length], total: 80 + (i * 37) % 220, fee: 20,
+      status: n === 3 && i > 10 ? 'returned' : statuses[i % statuses.length], settled: i > 16, notes: '',
+    });
+  }
+  return out;
+}
+
+render();
+</script>
+</body>
+</html>

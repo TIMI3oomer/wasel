@@ -36,4 +36,4 @@ No build step. Open `index.html` in a browser, or serve the folder with `npx ser
 
 ## Built by
 
-[Omar Almuhtaseb](https://github.com/TIMI3oomer) · Arcform Studio
+[Omar Almuhtaseb](https://github.com/TIMI3oomer) · Arcform Studio · [Portfolio](https://timi3oomer.github.io)
